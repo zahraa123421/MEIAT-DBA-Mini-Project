@@ -1,0 +1,105 @@
+-- Step 1: Creating Finance Employees Table
+
+CREATE TABLE FINANCE_EMPLOYEES (
+    Employee_ID NUMBER PRIMARY KEY,
+    Employee_Name VARCHAR2(100) NOT NULL,
+    Department VARCHAR2(50),
+    Job_Title VARCHAR2(50),
+    Phone_Number VARCHAR2(15)
+);
+
+
+-- Step 2: Creating Employee Salaries Table
+
+CREATE TABLE EMPLOYEE_SALARIES (
+    Salary_ID NUMBER PRIMARY KEY,
+    Employee_ID NUMBER NOT NULL,
+    Basic_Salary NUMBER(10,2),
+    Allowance NUMBER(10,2),
+    Bank_Account VARCHAR2(30),
+    Payment_Month VARCHAR2(20),
+    Payment_Status VARCHAR2(20),
+    FOREIGN KEY (Employee_ID)
+    REFERENCES FINANCE_EMPLOYEES(Employee_ID)
+);
+
+
+-- Step 3: Describing Table Structures
+
+DESC FINANCE_EMPLOYEES;
+
+DESC EMPLOYEE_SALARIES;
+
+
+-- Step 4: Employees Control File (employees.ctl)
+
+OPTIONS (SKIP=1)
+LOAD DATA
+INFILE 'C:\MEIAT_FINANCE\Finance_Employees.csv'
+APPEND
+INTO TABLE FINANCE_EMPLOYEES
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+TRAILING NULLCOLS
+(
+Employee_ID,
+Employee_Name,
+Department,
+Job_Title,
+Phone_Number
+)
+
+
+-- Step 5: Salaries Control File (salaries.ctl)
+
+OPTIONS (SKIP=1)
+LOAD DATA
+INFILE 'C:\MEIAT_FINANCE\Employee_Salaries.csv'
+APPEND
+INTO TABLE EMPLOYEE_SALARIES
+FIELDS TERMINATED BY ','
+OPTIONALLY ENCLOSED BY '"'
+TRAILING NULLCOLS
+(
+Salary_ID,
+Employee_ID,
+Basic_Salary,
+Allowance,
+Bank_Account,
+Payment_Month,
+Payment_Status
+)
+
+
+-- Step 6: Windows Command Prompt
+
+cd /d C:\MEIAT_FINANCE
+
+dir
+
+dir
+
+
+-- Step 7: Verifying Imported Records
+
+SELECT * FROM EMPLOYEE_SALARIES;
+
+
+-- Step 8: Creating Complex View
+
+CREATE VIEW FINANCE_PAYMENT_VIEW AS
+SELECT E.Employee_ID,
+       E.Employee_Name,
+       E.Department,
+       E.Job_Title,
+       S.Payment_Month,
+       S.Payment_Status
+FROM FINANCE_EMPLOYEES E
+JOIN EMPLOYEE_SALARIES S
+ON E.Employee_ID = S.Employee_ID
+WITH READ ONLY;
+
+
+-- Step 9: Testing Complex View
+
+SELECT * FROM FINANCE_PAYMENT_VIEW;
