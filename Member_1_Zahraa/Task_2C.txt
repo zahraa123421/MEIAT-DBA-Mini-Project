@@ -1,0 +1,138 @@
+===== Step 1: Software Environment Verification =====
+
+python --version
+python -m flask --version
+python -c "import sqlite3; print(sqlite3.sqlite_version)"
+
+
+===== Step 2: create_database.py =====
+
+import sqlite3
+
+conn = sqlite3.connect("meiat.db")
+cursor = conn.cursor()
+
+cursor.execute("PRAGMA foreign_keys = ON")
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS departments (
+    department_id INTEGER PRIMARY KEY,
+    department_name TEXT NOT NULL
+)
+""")
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS employees (
+    employee_id INTEGER PRIMARY KEY,
+    employee_name TEXT NOT NULL,
+    department_id INTEGER,
+    position TEXT,
+    phone TEXT,
+    email TEXT,
+    FOREIGN KEY (department_id)
+    REFERENCES departments(department_id)
+)
+""")
+
+conn.commit()
+conn.close()
+
+print("MEIAT database created successfully.")
+print("DEPARTMENTS table created successfully.")
+print("EMPLOYEES table created successfully.")
+
+
+===== Step 3: Database Execution =====
+
+python create_database.py
+
+python -m sqlite3 meiat.db
+
+
+===== Step 4: Verification of Tables and Constraints =====
+
+SELECT name FROM sqlite_master WHERE type = 'table';
+
+PRAGMA table_info(departments);
+
+PRAGMA table_info(employees);
+
+PRAGMA foreign_key_list(employees);
+
+PRAGMA foreign_keys = ON;
+
+PRAGMA foreign_keys;
+
+
+===== Step 5: Insertion of Department Records =====
+
+INSERT INTO departments VALUES (1, 'Training');
+INSERT INTO departments VALUES (2, 'Administration');
+INSERT INTO departments VALUES (3, 'Health and Safety');
+INSERT INTO departments VALUES (4, 'Finance');
+INSERT INTO departments VALUES (5, 'IT');
+
+SELECT * FROM departments;
+
+
+===== Step 6: Verification of Employee Records =====
+
+SELECT COUNT(*) FROM employees;
+
+SELECT * FROM employees;
+
+
+===== Step 7: Creation of Simple Database View =====
+
+CREATE VIEW employee_view AS
+SELECT employee_id, employee_name, position
+FROM employees;
+
+SELECT * FROM employee_view;
+
+
+===== Step 8: app.py =====
+
+from flask import Flask, render_template_string
+import sqlite3
+
+app = Flask(__name__)
+
+@app.route("/")
+def employee_list():
+    conn = sqlite3.connect("meiat.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM employee_view")
+    employees = cursor.fetchall()
+
+    conn.close()
+
+    return render_template_string("""
+    <h1>MEIAT Employee Information</h1>
+    <p>Employee View - Non-sensitive Information</p>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Employee ID</th>
+            <th>Employee Name</th>
+            <th>Position</th>
+        </tr>
+
+        {% for employee in employees %}
+        <tr>
+            <td>{{ employee[0] }}</td>
+            <td>{{ employee[1] }}</td>
+            <td>{{ employee[2] }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    """, employees=employees)
+
+if __name__ == "__main__":
+    app.run()
+
+
+===== Step 9: Flask Application Execution =====
+
+python app.py
