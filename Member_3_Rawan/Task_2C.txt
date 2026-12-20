@@ -1,0 +1,117 @@
+# Step 1: Installing Flask
+
+pip install flask
+
+
+# Step 2: Creating Database File
+
+nano database.py
+
+
+# Connect to the SQLite database
+conn = sqlite3.connect("finance.db")
+cursor = conn.cursor()
+
+# Create employee table
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS finance_employees (
+    employee_id INTEGER PRIMARY KEY,
+    employee_name TEXT NOT NULL,
+    department TEXT,
+    job_title TEXT
+)
+""")
+
+# Create payment table
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS finance_payments (
+    payment_id INTEGER PRIMARY KEY,
+    employee_id INTEGER,
+    payment_date TEXT,
+    payment_type TEXT,
+    amount REAL,
+    payment_status TEXT,
+    FOREIGN KEY (employee_id)
+        REFERENCES finance_employees(employee_id)
+)
+""")
+
+conn.commit()
+conn.close()
+
+print("Database and tables created successfully.")
+
+
+# Executing database.py
+
+python3 database.py
+
+
+# Verifying Table Structure
+
+PRAGMA table_info(finance_payments);
+
+
+# Step 3: Inserting Employee and Payment Records
+
+nano insert_data.py
+
+conn = sqlite3.connect("finance.db")
+cursor = conn.cursor()
+
+employees = [
+    (101, "Ahmed Ali", "Finance", "Accountant"),
+    (102, "Sara Hassan", "Training", "Trainer"),
+    (103, "Omar Said", "IT", "IT Officer"),
+    (104, "Mariam Khalid", "Administration", "Administrator"),
+    (105, "Noor Salim", "Health and Safety", "Safety Officer")
+]
+
+payments = [
+    (201, 101, "2026-12-01", "Bank Transfer", 750, "Paid"),
+    (202, 102, "2026-12-01", "Cash", 900, "Paid"),
+    (203, 103, "2026-12-02", "Bank Transfer", 820, "Pending"),
+    (204, 104, "2026-12-02", "Card", 650, "Paid"),
+    (205, 105, "2026-12-03", "Bank Transfer", 700, "Paid")
+]
+
+cursor.executemany(
+    "INSERT INTO finance_employees VALUES (?, ?, ?, ?)",
+    employees
+)
+
+cursor.executemany(
+    "INSERT INTO finance_payments VALUES (?, ?, ?, ?, ?, ?)",
+    payments
+)
+
+conn.commit()
+conn.close()
+
+print("Employee and payment records inserted successfully.")
+
+
+# Executing insert_data.py
+
+python3 insert_data.py
+
+
+# Step 4: Creating and Verifying Database Views
+
+nano create_view.py
+
+python3 create_view.py
+
+python -m sqlite3 finance.db
+
+CREATE VIEW finance_payment_summary AS
+SELECT payment_id, employee_id,
+       payment_date, payment_type, payment_status
+FROM finance_payments;
+
+SELECT * FROM finance_payment_summary;
+
+
+# Step 5: Testing Database Records
+
+SELECT * FROM finance_payments;
