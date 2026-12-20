@@ -52,3 +52,33 @@ ON e.department_id = d.department_id;
 COLUMN department_name FORMAT A20
 
 SELECT * FROM employee_department_view;
+
+-- SQL*Loader Control File: departments.ctl
+
+OPTIONS (SKIP=1)
+LOAD DATA
+INFILE 'C:\MEIAT_Data\departments.csv'
+INTO TABLE departments
+FIELDS TERMINATED BY ','
+(department_id, department_name)
+
+
+-- SQL*Loader Control File: employees.ctl
+
+OPTIONS (SKIP=1)
+LOAD DATA
+INFILE 'C:\MEIAT_Data\employees.csv'
+INTO TABLE employees
+FIELDS TERMINATED BY ','
+(employee_id, employee_name, department_id, position, phone, email)
+
+
+-- Windows Command Prompt Commands
+
+cd /d C:\MEIAT_Data
+
+sqlldr userid=meiat_training control=departments.ctl log=departments.log
+
+cd /d C:\MEIAT_Data
+
+sqlldr userid=meiat_training control=employees.ctl log=employees.log
