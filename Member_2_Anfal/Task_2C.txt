@@ -1,0 +1,51 @@
+# Step 1: Database Connection and Table Creation (database.py)
+
+import sqlite3
+
+DATABASE_NAME = "admission.db"
+
+
+def get_connection():
+    connection = sqlite3.connect(DATABASE_NAME)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def create_tables():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS programs (
+            program_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            program_name TEXT NOT NULL,
+            study_level TEXT NOT NULL,
+            duration_years INTEGER NOT NULL
+        )
+    """)
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS applicants (
+            applicant_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            full_name TEXT NOT NULL,
+
+  # Step 2: Executing SQL Queries
+
+import sqlite3
+
+conn = sqlite3.connect("admission.db")
+
+# Query 1: Display all applicants (Applicants List)
+
+for row in conn.execute("SELECT * FROM applicants"):
+    print(row)
+
+# Query 2: Display all programs (from the dropdown list)
+
+for row in conn.execute("SELECT * FROM programs"):
+    print(row)
+
+# Query 3: Display the Applicant Public View
+
+for row in conn.execute("SELECT * FROM applicant_public_view"):
+    print(row)
